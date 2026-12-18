@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from app.schemas import UserCreate, UserResponse, UserUpdate
-from app.crud import create_user, get_all_users, get_user_by_id, update_user
+from app.crud import create_user, delete_user, get_all_users, get_user_by_id, update_user
 from app.database import get_db
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
@@ -47,7 +47,18 @@ def update_user_endpoint(user_id: int, user_data: UserUpdate, db: Session = Depe
         return updated_user
     except IntegrityError:
         db.rollback()
+        # If the email already exists, raise a 409 HTTP exception.
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Email already exists"
         )
+
+@router.delete("/{user_id}")
+# This endpoint deletes a specific user by their ID. It calls the delete_user function to remove the user from the database and returns the deleted user's information to the client. If the user is not found, it raises a 404 HTTP exception.
+def delete_user_endpoint(user_id: int, db: Session = Depends(get_db)):
+    deleted_user = delete_user(db, user_id) # Call the delete_user function to remove the user from the database.
+    if deleted_user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found")
+    return {"message": "User deleted successfully"}
