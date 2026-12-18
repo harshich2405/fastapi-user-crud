@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from app.schemas import UserCreate, UserResponse
-from app.crud import create_user
+from app.crud import create_user, get_all_users, get_user_by_id
 from app.database import get_db
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
@@ -18,3 +18,17 @@ def create_user_endpoint(user: UserCreate, db: Session = Depends(get_db)):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT, 
             detail="Email already exists")
+
+@router.get("", response_model=list[UserResponse])
+# This endpoint retrieves all users from the database. It calls the get_all_users function to fetch the list of users and returns it to the client.
+def get_all_users_endpoint(db: Session = Depends(get_db)):
+    users = get_all_users(db) # Call the get_all_users function to fetch all users from the database.
+    return users
+
+@router.get("/{user_id}", response_model=UserResponse)
+# This endpoint retrieves a specific user by their ID. It calls the get_user_by_id function to fetch the user from the database and returns it to the client. If the user is not found, it raises a 404 HTTP exception.
+def get_user_by_id_endpoint(user_id: int, db: Session = Depends(get_db)):
+    user = get_user_by_id(db, user_id) # Call the get_user_by_id function to fetch the user from the database.
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    return user

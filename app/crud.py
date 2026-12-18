@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 from app.models import User
 from app.schemas import UserCreate
+from sqlalchemy import select
 
 # This function creates a new user in the database using the provided SQLAlchemy session and user data.
 def create_user(db: Session, user: UserCreate):
@@ -9,3 +10,12 @@ def create_user(db: Session, user: UserCreate):
     db.commit()
     db.refresh(new_user)
     return new_user
+
+# This function retrieves all users from the database using the provided SQLAlchemy session.
+def get_all_users(db: Session):
+    users = db.execute(select(User)).scalars().all()
+    return users
+
+def get_user_by_id(db: Session, user_id: int):
+    user = db.get(User, user_id)
+    return user
