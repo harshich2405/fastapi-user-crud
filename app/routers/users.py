@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from app.schemas import UserCreate, UserResponse
-from app.crud import create_user, get_all_users, get_user_by_id
+from app.schemas import UserCreate, UserResponse, UserUpdate
+from app.crud import create_user, get_all_users, get_user_by_id, update_user
 from app.database import get_db
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
@@ -32,3 +32,22 @@ def get_user_by_id_endpoint(user_id: int, db: Session = Depends(get_db)):
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     return user
+
+@router.put("/{user_id}", response_model=UserResponse)
+# This endpoint updates an existing user's information. It receives the user ID and the updated data from the client, validates it, and then calls the update_user function to modify the user's information in the database. If the user is not found, it raises a 404 HTTP exception.
+def update_user_endpoint(user_id: int, user_data: UserUpdate, db: Session = Depends(get_db)):
+    try:
+        updated_user = update_user(db, user_id, user_data)
+        # If the user is not found, raise a 404 HTTP exception.
+        if not updated_user:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User not found"
+            )
+        return updated_user
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Email already exists"
+        )

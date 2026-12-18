@@ -11,3 +11,9 @@ class UserResponse(BaseModel):
     id: int
     name: str
     email: str
+
+# validates the information for updates.
+class UserUpdate(BaseModel):
+    name: str 
+    email: str
+
