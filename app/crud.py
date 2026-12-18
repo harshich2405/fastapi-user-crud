@@ -29,3 +29,11 @@ def update_user(db: Session, user_id: int, user_data: UserUpdate):
     db.commit()
     db.refresh(user)
     return user 
+
+def delete_user(db: Session, user_id: int):
+    user = db.get(User, user_id)
+    if user is None:
+        return None
+    db.delete(user)
+    db.commit()
+    return user
