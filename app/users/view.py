@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
-from app.models import User
-from app.schemas import UserCreate, UserUpdate
+from app.users.models import User
+from app.users.schemas import UserCreate, UserUpdate
 from sqlalchemy import select
 
 # This function creates a new user in the database using the provided SQLAlchemy session and user data.

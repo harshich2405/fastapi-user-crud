@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from app.schemas import UserCreate, UserResponse, UserUpdate
-from app.crud import create_user, delete_user, get_all_users, get_user_by_id, update_user
+from app.users.schemas import UserCreate, UserResponse, UserUpdate
+from app.users.view import create_user, delete_user, get_all_users, get_user_by_id, update_user
 from app.database import get_db
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
