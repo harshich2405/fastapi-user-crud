@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from app.database import engine, Base
 from app.users import models
+from app.tasks import models as task_models
 from app.users.router import router as users_router
 
 # Create the database tables
