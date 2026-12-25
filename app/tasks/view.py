@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 from app.tasks.models import Task
-from app.tasks.schemas import TaskCreate
+from app.tasks.schemas import TaskCreate, TaskUpdate
 from sqlalchemy import select
 
 def create_task(db: Session, task_data: TaskCreate):
@@ -21,4 +21,16 @@ def get_all_tasks(db: Session):
 
 def get_task_by_id(db: Session, task_id: int):
     task = db.get(Task, task_id)
+    return task
+
+def update_task(db: Session, task_id: int, task_data: TaskUpdate):
+    task = db.get(Task, task_id)
+    if task is None:
+        return None
+    task.title = task_data.title
+    task.priority = task_data.priority.value
+    task.deadline = task_data.deadline
+    task.status = task_data.status.value
+    db.commit()
+    db.refresh(task)
     return task
