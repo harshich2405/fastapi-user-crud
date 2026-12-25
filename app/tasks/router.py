@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.tasks.schemas import TaskCreate, TaskResponse
-from app.tasks.view import create_task
+from app.tasks.view import create_task, get_all_tasks, get_task_by_id
 
 
 router = APIRouter(prefix="/tasks", tags=["Tasks"])
@@ -11,3 +11,18 @@ router = APIRouter(prefix="/tasks", tags=["Tasks"])
 def create_task_endpoint(task_data: TaskCreate, db: Session = Depends(get_db)):
     new_task = create_task(db, task_data)
     return new_task
+
+@router.get("", response_model=list[TaskResponse])
+def get_all_tasks_endpoint(db: Session = Depends(get_db)):
+    tasks = get_all_tasks(db)
+    return tasks
+
+@router.get("/{task_id}", response_model=TaskResponse)
+def get_task_by_id_endpoint(task_id: int, db: Session = Depends(get_db)):
+    task = get_task_by_id(db, task_id)
+    if task is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Task not found"
+        )
+    return task
