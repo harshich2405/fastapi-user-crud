@@ -34,3 +34,11 @@ def update_task(db: Session, task_id: int, task_data: TaskUpdate):
     db.commit()
     db.refresh(task)
     return task
+
+def delete_task(db: Session, task_id: int):
+    task = db.get(Task, task_id)
+    if task is None:
+        return None
+    db.delete(task)
+    db.commit()
+    return task

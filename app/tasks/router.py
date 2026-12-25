@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.tasks.schemas import TaskCreate, TaskResponse, TaskUpdate
-from app.tasks.view import create_task, get_all_tasks, get_task_by_id, update_task
+from app.tasks.view import create_task, get_all_tasks, get_task_by_id, update_task, delete_task
 
 
 router = APIRouter(prefix="/tasks", tags=["Tasks"])
@@ -30,11 +30,19 @@ def get_task_by_id_endpoint(task_id: int, db: Session = Depends(get_db)):
 @router.put("/{task_id}", response_model=TaskResponse)
 def update_task_endpoint(task_id: int, task_data: TaskUpdate, db: Session = Depends(get_db)):
     updated_task = update_task(db, task_id, task_data)
-
     if updated_task is None:
         raise HTTPException(
             status_code=404,
             detail="Task not found"
         )
-
     return updated_task
+
+@router.delete("/{task_id}")
+def delete_task_endpoint(task_id: int, db: Session = Depends(get_db)):
+    deleted_task = delete_task(db, task_id)
+    if deleted_task is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Task not found"
+        )
+    return {"message": "Task deleted successfully"}
