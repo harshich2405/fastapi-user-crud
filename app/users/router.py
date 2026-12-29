@@ -1,9 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from app.users.schemas import UserCreate, UserResponse, UserUpdate
-from app.users.view import create_user, delete_user, get_all_users, get_user_by_id, update_user
+from app.users.view import create_user, delete_user, get_all_users, get_user_by_id, update_user, get_user_tasks
 from app.database import get_db
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
+from app.tasks.schemas import TaskResponse
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -32,6 +33,17 @@ def get_user_by_id_endpoint(user_id: int, db: Session = Depends(get_db)):
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     return user
+
+@router.get("/{user_id}/tasks", response_model=list[TaskResponse])
+def get_user_tasks_endpoint(user_id: int, db: Session = Depends(get_db)):
+    tasks = get_user_tasks(db, user_id)
+    if tasks is None:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    return tasks
 
 @router.put("/{user_id}", response_model=UserResponse)
 # This endpoint updates an existing user's information. It receives the user ID and the updated data from the client, validates it, and then calls the update_user function to modify the user's information in the database. If the user is not found, it raises a 404 HTTP exception.

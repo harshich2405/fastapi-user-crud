@@ -10,6 +10,16 @@ router = APIRouter(prefix="/tasks", tags=["Tasks"])
 @router.post("", response_model=TaskResponse, status_code=status.HTTP_201_CREATED)
 def create_task_endpoint(task_data: TaskCreate, db: Session = Depends(get_db)):
     new_task = create_task(db, task_data)
+    if new_task is None:
+        raise HTTPException(
+            status_code=404,
+            detail="User Not found"
+        )
+    if new_task == "duplicate":
+        raise HTTPException(
+            status_code=409,
+            detail="An identical task already exists for this user"
+        )
     return new_task
 
 @router.get("", response_model=list[TaskResponse])
@@ -28,13 +38,31 @@ def get_task_by_id_endpoint(task_id: int, db: Session = Depends(get_db)):
     return task
 
 @router.put("/{task_id}", response_model=TaskResponse)
-def update_task_endpoint(task_id: int, task_data: TaskUpdate, db: Session = Depends(get_db)):
+def update_task_endpoint(
+    task_id: int,
+    task_data: TaskUpdate,
+    db: Session = Depends(get_db)
+):
     updated_task = update_task(db, task_id, task_data)
+
     if updated_task is None:
         raise HTTPException(
             status_code=404,
             detail="Task not found"
         )
+
+    if updated_task == "user_not_found":
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    if updated_task == "duplicate":
+        raise HTTPException(
+            status_code=409,
+            detail="An identical task already exists for this user"
+        )
+
     return updated_task
 
 @router.delete("/{task_id}")

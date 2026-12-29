@@ -20,6 +20,8 @@ class TaskCreate(BaseModel):
     priority: Priority
     deadline: FutureDate
     status: TaskStatus = TaskStatus.NEW
+    user_id: int | None = None
+# Making user_id optional preserves compatibility with existing task creation behavior.
 
 class TaskResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -28,9 +30,11 @@ class TaskResponse(BaseModel):
     priority: Priority
     deadline: date
     status: TaskStatus
+    user_id: int | None
 
 class TaskUpdate(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     priority: Priority
     deadline: FutureDate
-    status: TaskStatus    
+    status: TaskStatus
+    user_id: int | None = None

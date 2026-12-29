@@ -1,7 +1,8 @@
 from sqlalchemy.orm import Session
 from app.users.models import User
 from app.users.schemas import UserCreate, UserUpdate
-from sqlalchemy import select
+from sqlalchemy import select, update
+from app.tasks.models import Task
 
 # This function creates a new user in the database using the provided SQLAlchemy session and user data.
 def create_user(db: Session, user: UserCreate):
@@ -34,6 +35,18 @@ def delete_user(db: Session, user_id: int):
     user = db.get(User, user_id)
     if user is None:
         return None
+    db.execute(
+        update(Task)
+        .where(Task.user_id == user_id)
+        .values(user_id=None)
+    )
     db.delete(user)
     db.commit()
     return user
+
+# Uses the SQLAlchemy relationship to retrieve the tasks associated with that user.
+def get_user_tasks(db: Session, user_id: int):
+    user = db.get(User, user_id)
+    if user is None:
+        return None
+    return user.tasks
